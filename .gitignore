@@ -1,0 +1,5 @@
+raw/
+**/out/strings.csv.gz
+**/out/lengths.csv.gz
+__pycache__/
+.DS_Store
