@@ -4,6 +4,7 @@ Scripts and data behind the measurements we publish on [locin.dev/blog](https://
 
 | Study | Post |
 | --- | --- |
+| [button-width](button-width) | [Which language clips more often in a fixed button?](button-width#make-the-button-narrower) |
 | [text-expansion](text-expansion) | [How much longer is German than English? We measured 399,359 UI strings](https://locin.dev/blog/text-expansion-measured) |
 | [broken-translations](broken-translations) | [How many app translations are broken? We checked 529,264 strings in 11 apps](https://locin.dev/blog/shipped-translations-checked) |
 

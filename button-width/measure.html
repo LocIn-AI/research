@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Which labels get clipped? · LocIn research</title>
+<style>
+body{max-width:52rem;margin:3rem auto;padding:0 1rem;font:16px/1.5 system-ui}
+#bench{position:absolute;left:0;top:0;visibility:hidden;contain:layout}
+button{box-sizing:border-box;appearance:none;display:block;width:var(--width);height:40px;padding:8px 12px;border:1px solid;overflow:hidden;white-space:nowrap;text-align:center;font:16px/22px var(--face)}
+pre{overflow:auto}
+</style>
+<h1>Which labels get clipped?</h1>
+<p id="state" role="status">Measuring labels in this browser…</p>
+<pre id="output"></pre>
+<div id="bench" aria-hidden="true"></div>
+<script>
+const apps = /*LABELS*/ {}
+const unique = rows => Array.from(new Map(rows.map(row => [JSON.stringify(row), row])).values())
+const all = unique(Object.values(apps).flat())
+const action = /^(save|cancel|delete|create|edit|add|close|open|next|back|continue|submit|send|copy|remove|download|upload|search|share|confirm|retry|apply|sign in|sign out|log in|log out|reset|update|start|stop)$/i
+const actions = all.filter(([en]) => action.test(en))
+const bench = document.getElementById('bench')
+const labels = ['en', 'fr', 'de'].map((lang, i) => {
+  const nodes = new Map()
+  for (const text of new Set(all.map(row => row[i]))) {
+    const b = document.createElement('button')
+    b.disabled = true
+    b.dir = 'auto'
+    b.lang = lang
+    b.textContent = text
+    nodes.set(text, b)
+    bench.append(b)
+  }
+  return nodes
+})
+function clipped(b) {
+  const range = document.createRange()
+  range.selectNodeContents(b)
+  const r = range.getBoundingClientRect()
+  const left = b.getBoundingClientRect().left + b.clientLeft
+  return Math.max(left - r.left, r.right - left - b.clientWidth) > 1
+}
+function counts(rows, flags) {
+  const buckets = [0, 0, 0, 0]
+  for (const [en, fr, de] of rows) {
+    if (flags[0].get(en)) continue
+    buckets[Number(flags[1].get(fr)) + 2 * Number(flags[2].get(de))]++
+  }
+  const [neither, frenchOnly, germanOnly, both] = buckets
+  return {eligible: neither + frenchOnly + germanOnly + both, neither, frenchOnly, germanOnly, both}
+}
+async function measure() {
+  if (!all.length) {
+    document.getElementById('state').textContent = 'Run python3 prepare.py, then open raw/index.html.'
+    return
+  }
+  const result = {matched: all.length, trials: []}
+  for (const [font, width] of [['Arial, sans-serif',150], ['Arial, sans-serif',96], ['Arial, sans-serif',120], ['Arial, sans-serif',180], ['system-ui',150]]) {
+    bench.style.setProperty('--width', width + 'px')
+    bench.style.setProperty('--face', font)
+    await new Promise(requestAnimationFrame)
+    await document.fonts.ready
+    const first = bench.firstElementChild
+    if (first.offsetWidth !== width || first.clientWidth !== width - 2 || getComputedStyle(first).fontSize !== '16px') throw Error('Check the button CSS')
+    const control = first.cloneNode()
+    bench.append(control)
+    control.textContent = 'OK'
+    if (clipped(control)) throw Error('Short control did not fit')
+    control.textContent = 'W'.repeat(25)
+    if (!clipped(control)) throw Error('Long control did not clip')
+    control.remove()
+    const flags = labels.map(col => new Map(Array.from(col, ([word,b]) => [word,clipped(b)])))
+    const row = {font, width, ...counts(all,flags), actions: counts(actions,flags)}
+    if (!result.trials.length) {
+      result.byApp = Object.fromEntries(Object.entries(apps).map(([repo,rows]) => [repo,counts(rows,flags)]))
+    }
+    result.trials.push(row)
+  }
+  bench.replaceChildren()
+  const first = result.trials[0]
+  document.getElementById('state').textContent = 'At 150px, ' + first.eligible + ' short English labels fit. French clipped in ' + (first.frenchOnly + first.both) + ' cases and German in ' + (first.germanOnly + first.both) + '.'
+  document.getElementById('output').textContent = JSON.stringify(result, null, 2)
+}
+measure().catch(error => { document.getElementById('state').textContent = error.message; throw error })
+</script>
+</html>
