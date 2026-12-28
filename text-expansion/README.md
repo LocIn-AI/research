@@ -28,6 +28,30 @@ The commits are pinned in `raw/meta.json` on the first run; ours are in `out/sum
 - **Length:** characters after NFC normalisation, combining marks not counted.
 - **Width:** Arial Unicode at 14 px via Pillow. Arabic is left out, because Pillow here does not shape Arabic.
 
+## How much space to allow
+
+[IBM](https://www.ibm.com/docs/en/i/7.6.0?topic=interfaces-text-translation-design) recommends allowing an extra 31–40% for a U.S. English source of 51–70 characters. In the [corrected W3C table](https://www.w3.org/International/articles/article-text-size/index.en.html) that gives 131–140% of the original length. We updated our reference column on 29 December 2026 after [W3C’s correction](https://github.com/w3c/i18n-drafts/commit/3ca47823c6a5fda38c3c1077b60cdfbc0feb15a5). All measured lengths stayed the same.
+
+How do those figures compare with text in real apps? For 51–70 English characters, the arithmetic mean and median both fall below 131% in these two sets. About one in five translations exceeds 140% by character count.
+
+| Translation | Pairs | Mean length | Median length | 90th percentile | Above 140% |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| German | 2,949 | 125.64% | 124.07% | 150.00% | 616 (20.89%) |
+| French | 2,761 | 126.18% | 125.00% | 152.63% | 605 (21.91%) |
+
+Each pair gets one vote. Divide the cleaned translation length by its English length, then take the mean or median of the ratios. For the last column we compare integer counts with `100 × translated > 140 × English`. Exactly 140% stays inside the allowance. The source in each pair belongs to an app’s locale files and may be a label, message or help text. The language sets differ. We filtered identical strings, so the results describe the retained pairs only.
+
+The percentages measure characters. A font, a line break or an unbroken word can change what fits. For a separate browser experiment, see [button widths](../button-width).
+
+[Download the results for all six bands](out/space.csv). They include all 12 languages for reference. W3C discusses English to European languages in this table. To repeat the comparison with the same published lengths, run this in `text-expansion/` with Python 3.9 or later.
+
+```sh
+curl -fL https://github.com/LocIn-AI/research/releases/download/text-expansion-2026-12/lengths.csv.gz -o out/lengths.csv.gz
+python3 space.py
+```
+
+The script checks each count, median and 90th percentile against [the original summary](out/summary.json). It uses the two length columns, avoiding the rounded ratio column. The compressed file’s SHA-256 is `10396313a0ddad179a1d7143534e491de5855deadad519f957a9704b04f39ee0`.
+
 ## Limits
 
 These are developer tools and SaaS apps, translated mostly on community platforms (Crowdin, Weblate). Some strings may have started as machine pre-translations; the files don't say which.
