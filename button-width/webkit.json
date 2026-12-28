@@ -1,0 +1,164 @@
+{
+  "matched": 4363,
+  "trials": [
+    {
+      "font": "Arial, sans-serif",
+      "width": 150,
+      "eligible": 4363,
+      "neither": 3756,
+      "frenchOnly": 327,
+      "germanOnly": 165,
+      "both": 115,
+      "actions": {
+        "eligible": 94,
+        "neither": 94,
+        "frenchOnly": 0,
+        "germanOnly": 0,
+        "both": 0
+      }
+    },
+    {
+      "font": "Arial, sans-serif",
+      "width": 96,
+      "eligible": 4154,
+      "neither": 1781,
+      "frenchOnly": 611,
+      "germanOnly": 529,
+      "both": 1233,
+      "actions": {
+        "eligible": 94,
+        "neither": 66,
+        "frenchOnly": 16,
+        "germanOnly": 7,
+        "both": 5
+      }
+    },
+    {
+      "font": "Arial, sans-serif",
+      "width": 120,
+      "eligible": 4361,
+      "neither": 2807,
+      "frenchOnly": 633,
+      "germanOnly": 346,
+      "both": 575,
+      "actions": {
+        "eligible": 94,
+        "neither": 84,
+        "frenchOnly": 4,
+        "germanOnly": 6,
+        "both": 0
+      }
+    },
+    {
+      "font": "Arial, sans-serif",
+      "width": 180,
+      "eligible": 4363,
+      "neither": 4145,
+      "frenchOnly": 135,
+      "germanOnly": 61,
+      "both": 22,
+      "actions": {
+        "eligible": 94,
+        "neither": 94,
+        "frenchOnly": 0,
+        "germanOnly": 0,
+        "both": 0
+      }
+    },
+    {
+      "font": "system-ui",
+      "width": 150,
+      "eligible": 4363,
+      "neither": 3688,
+      "frenchOnly": 353,
+      "germanOnly": 185,
+      "both": 137,
+      "actions": {
+        "eligible": 94,
+        "neither": 94,
+        "frenchOnly": 0,
+        "germanOnly": 0,
+        "both": 0
+      }
+    }
+  ],
+  "byApp": {
+    "mastodon/mastodon": {
+      "eligible": 236,
+      "neither": 211,
+      "frenchOnly": 8,
+      "germanOnly": 10,
+      "both": 7
+    },
+    "excalidraw/excalidraw": {
+      "eligible": 168,
+      "neither": 161,
+      "frenchOnly": 4,
+      "germanOnly": 2,
+      "both": 1
+    },
+    "immich-app/immich": {
+      "eligible": 428,
+      "neither": 389,
+      "frenchOnly": 22,
+      "germanOnly": 13,
+      "both": 4
+    },
+    "jellyfin/jellyfin-web": {
+      "eligible": 407,
+      "neither": 381,
+      "frenchOnly": 10,
+      "germanOnly": 13,
+      "both": 3
+    },
+    "bitwarden/clients": {
+      "eligible": 605,
+      "neither": 544,
+      "frenchOnly": 29,
+      "germanOnly": 22,
+      "both": 10
+    },
+    "grafana/grafana": {
+      "eligible": 1157,
+      "neither": 1021,
+      "frenchOnly": 85,
+      "germanOnly": 26,
+      "both": 25
+    },
+    "outline/outline": {
+      "eligible": 419,
+      "neither": 377,
+      "frenchOnly": 27,
+      "germanOnly": 11,
+      "both": 4
+    },
+    "mattermost/mattermost": {
+      "eligible": 747,
+      "neither": 654,
+      "frenchOnly": 52,
+      "germanOnly": 20,
+      "both": 21
+    },
+    "signalapp/Signal-Desktop": {
+      "eligible": 434,
+      "neither": 371,
+      "frenchOnly": 36,
+      "germanOnly": 19,
+      "both": 8
+    },
+    "go-gitea/gitea": {
+      "eligible": 516,
+      "neither": 475,
+      "frenchOnly": 27,
+      "germanOnly": 8,
+      "both": 6
+    },
+    "RocketChat/Rocket.Chat": {
+      "eligible": 687,
+      "neither": 591,
+      "frenchOnly": 37,
+      "germanOnly": 31,
+      "both": 28
+    }
+  }
+}
