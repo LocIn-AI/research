@@ -52,6 +52,39 @@ python3 space.py
 
 The script checks each count, median and 90th percentile against [the original summary](out/summary.json). It uses the two length columns, avoiding the rounded ratio column. The compressed file’s SHA-256 is `10396313a0ddad179a1d7143534e491de5855deadad519f957a9704b04f39ee0`.
 
+## Seven characters took more room than ten
+
+Jellyfin’s `ButtonFullscreen` goes from [Fullscreen](https://github.com/jellyfin/jellyfin-web/blob/3bd64bb1fa36bbd5c3e1ba7bbffc684d12144ae7/src/strings/en_US.json) to [フルスクリーン](https://github.com/jellyfin/jellyfin-web/blob/3bd64bb1fa36bbd5c3e1ba7bbffc684d12144ae7/src/strings/ja.json). In a single line of 14 pt system text on our Mac, the ten English characters used 66.21 pt. The seven Japanese characters used 90.49 pt.
+
+There’s another twist. With 92 pt for text, the Japanese label fit when we supplied the language and missed by 1.01 pt when we left it out. On this machine Core Text chose different fallback fonts. Nothing in the string changed.
+
+Try just those two words from this folder on a Mac with the Swift command line tools and Arial Unicode MS.
+
+```sh
+echo '[["en","Fullscreen"],["ja","フルスクリーン"]]' | xcrun swift width.swift -AppleLanguages '(en)'
+```
+
+Each result has three widths in points, in the order below. The process language is English. The last row supplies [a language attribute](https://developer.apple.com/documentation/coretext/kctlanguageattributename) on each string.
+
+| 14 pt, same Mac | English | Japanese | Median JA/EN across all pairs | Fewer characters but wider |
+| --- | ---: | ---: | ---: | ---: |
+| Arial Unicode MS | 64.58 | 98.00 | 1.1522 | 22,852 / 33,366 |
+| System font, language unset | 66.21 | 93.01 | 1.0722 | 19,818 / 33,366 |
+| System font, explicit en and ja | 66.21 | 90.49 | 1.0295 | 17,642 / 33,366 |
+
+We used all 34,595 English–Japanese pairs in the original sample. In 33,366 of them, Japanese used fewer characters. For **2,208** of those shorter translations, setting the language changed the answer to “is it wider?” in one direction or the other. With language tags, 17,288 were still wider by more than one point.
+
+### Run the full comparison
+
+```sh
+python3 mac.py > /tmp/locin-mac-widths.csv
+diff -u out/mac.csv /tmp/locin-mac-widths.csv
+```
+
+The [Python script](mac.py) reads commit IDs from the checked-in summary, fetches the 22 locale files with the GitHub CLI, and caches them under `raw/appkit/`. Run it from an unchanged checkout. The script checks the pair count and median character ratio. The [Swift code](width.swift) measures [line widths](https://developer.apple.com/documentation/coretext/ctlinegettypographicbounds%28_%3A_%3A_%3A_%3A%29) with Core Text. The [CSV](out/mac.csv) has totals and results per app. Its last column counts changes against the untagged system font among the 33,366 shorter pairs.
+
+Tested on macOS 26.5.1, Swift 6.3 and Python 3.14. The original 1.131 Japanese width ratio came from Pillow at 14 px. This comparison uses Core Text at 14 pt. The text engine, installed fonts, OS and language preferences can all affect results. We measured text without wrapping or padding. These counts do not tell us how often an app clips a real button.
+
 ## Limits
 
 These are developer tools and SaaS apps, translated mostly on community platforms (Crowdin, Weblate). Some strings may have started as machine pre-translations; the files don't say which.
