@@ -4,6 +4,7 @@ Scripts and data behind the measurements we publish on [locin.dev/blog](https://
 
 | Study | Post |
 | --- | --- |
+| [button-width](button-width/padding.mjs) | [Same screenshot, triple the gap](button-width#same-screenshot-triple-the-gap) |
 | [plural-button](plural-button) | [One file fits. What happens when you select two?](plural-button#where-to-put-the-assertion) |
 | [one-missing-key](one-missing-key) | [What passes when one button loses its translation?](one-missing-key#one-missing-key) |
 | [button-width](button-width) | [Which language clips more often in a fixed button?](button-width#make-the-button-narrower) |

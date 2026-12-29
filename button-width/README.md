@@ -45,3 +45,30 @@ Open the printed file URL in the browser you want to test. You will see a short 
 - We count each distinct triple once across all apps. Per-app counts deduplicate inside each app, so they do not add up to the pooled total. Frequent actions can have several different translations.
 - Each label becomes the sole text in a one-line button with 12px padding on each side, a 1px border and hidden overflow. We use the same rule as [the button test](https://locin.dev/button-test). A DOM Range must extend more than one CSS pixel beyond the inside edge of the border. Losing only padding does not count. A short and a long control run at every width.
 - See the full [Chromium counts](chromium.json) and [WebKit counts](webkit.json). Each group splits into neither language, French only, German only and both. Fonts and rounding can change your result. To test your own screen, see [LocIn CLI](https://github.com/LocIn-AI/locin-cli#check).
+
+## Same screenshot, triple the gap
+
+Chromium reported 6 pixels of extra scroll width on a French button. We added 12 pixels of right padding and got 18. Both screenshots were identical down to the last byte.
+
+Here the gap is [`scrollWidth`](https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollWidth) minus `clientWidth`. To check the label, we also took a [Range](https://developer.mozilla.org/en-US/docs/Web/API/Range/getBoundingClientRect) around its text. We subtracted the inner right edge of the button from the right edge of that range. A negative distance means the text ends inside the button.
+
+All values below are CSS pixels. Each row uses “Se déconnecter” in 16px Arial, a 1px border, 12px left padding and hidden overflow.
+
+| Button | Right padding | Chromium gap | Firefox gap | WebKit gap | Text past right edge |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 120 | 0  | 6  | 6  | 6 | 6.1 |
+| 120 | 12 | 18 | 18 | 6 | 6.1 |
+| 132 | 12 | 6  | 6  | 0 | −5.9 |
+
+The first and last rows both report a gap of 6 in Chromium and Firefox. The first clips the label. The last has almost six pixels to spare. A test that just checks for a positive scroll gap would flag both.
+
+On macOS 26.5.1 with Playwright 1.66.0, we compared the two 120px captures **within** each browser. They matched byte for byte in Chromium 160.0.8195.19, Firefox 162.0 and WebKit 27.2. We rounded the text distances to one decimal. The range measures a text box. Ink, transforms, nested clips and multi-line text need separate checks.
+
+To run [the small test](padding.mjs), start in this folder with Node 24. The first command makes an empty directory. The script prints the measurements, compares the PNGs in memory and tests a narrow and a wide control. Your installed fonts may change the values.
+
+```sh
+tmp=$(mktemp -d) && cp padding.mjs "$tmp/" && cd "$tmp" || exit 1
+npm install --ignore-scripts --save-exact playwright@1.66.0
+npx playwright install chromium firefox webkit
+node padding.mjs
+```
