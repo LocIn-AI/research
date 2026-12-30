@@ -85,6 +85,29 @@ The [Python script](mac.py) reads commit IDs from the checked-in summary, fetche
 
 Tested on macOS 26.5.1, Swift 6.3 and Python 3.14. The original 1.131 Japanese width ratio came from Pillow at 14 px. This comparison uses Core Text at 14 pt. The text engine, installed fonts, OS and language preferences can all affect results. We measured text without wrapping or padding. These counts do not tell us how often an app clips a real button.
 
+## Arabic, measured with joined letters
+
+`measure.py` leaves Arabic widths out because Pillow's basic layout draws every letter in its separate form. [`shaping.py`](shaping.py) measures them with Pillow's Raqm layout, which joins letters with HarfBuzz and orders mixed text with FriBidi. It uses the same font, size, commits and pairs. Hebrew and Hindi are a separate comparison and don't count towards the 12 languages.
+
+Run it on a Mac with Arial Unicode and the GitHub CLI signed in. Pillow's Mac packages need FriBidi installed separately.
+
+```sh
+brew install fribidi
+DYLD_FALLBACK_LIBRARY_PATH="$(brew --prefix)/lib" python3 shaping.py > /tmp/shaping.json
+```
+
+The script stops unless the pairs match `out/summary.json` for all 12 languages. It then measures the 11 published width ratios again with the original method. If one differs, it names the difference and leaves `arabic_pixel_width_ratio` empty. The output has counts and ratios, no project text.
+
+Each language gets three width ratios, all at 14 px:
+
+- `published`: the original method. Pillow's basic layout rounds each glyph to a whole pixel here.
+- `unshaped`: the same layout without that rounding.
+- `shaped`: Raqm.
+
+To see what shaping changes, compare `unshaped` with `shaped`. Going from `published` to `shaped` also removes the rounding, which moves languages that need no shaping. `engine_control` shows by how much for the other 11.
+
+`python3 -m unittest test_shaping` runs the small checks without the font or the downloads.
+
 ## Limits
 
 These are developer tools and SaaS apps, translated mostly on community platforms (Crowdin, Weblate). Some strings may have started as machine pre-translations; the files don't say which.
